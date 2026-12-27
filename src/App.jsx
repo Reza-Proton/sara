@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Units from './Units.jsx';
+import Settings from './Settings.jsx';
+import { loadData, saveData, today } from './store';
 
 const TABS = [
   { id: 'home', label: 'خانه' },
@@ -10,7 +13,25 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState('home');
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  // Never save before a successful load, so stored data can't be overwritten
+  useEffect(() => { loadData().then(setData).catch((e) => setError(e.message)); }, []);
+  const update = (patch) => setData((old) => {
+    const next = { ...old, ...patch };
+    saveData(next).catch(() => alert('ذخیره انجام نشد.'));
+    return next;
+  });
+
   const title = tab === 'settings' ? 'تنظیمات' : TABS.find((t) => t.id === tab).label;
+
+  if (error) return <p>خطا در خواندن اطلاعات: {error}</p>;
+  if (!data) return null;
+
+  // Days since the last backup, compared through approximate Jalali day numbers
+  const dayNo = (d) => { const [y, m, n] = d.split('-').map(Number); return y * 365 + (m - 1) * 30.4 + n; };
+  const stale = data.units.length > 0 && (!data.lastBackup || dayNo(today()) - dayNo(data.lastBackup) > 30);
 
   return (
     <div className="app">
@@ -19,7 +40,10 @@ export default function App() {
         <button onClick={() => setTab('settings')} aria-label="تنظیمات">⚙</button>
       </header>
       <main>
-        <div className="card">{title}: به‌زودی</div>
+        {stale && <div className="card danger">مدتی است backup نگرفته‌اید (تنظیمات).</div>}
+        {tab === 'units' && <Units data={data} update={update} />}
+        {tab === 'settings' && <Settings data={data} update={update} />}
+        {!['units', 'settings'].includes(tab) && <div className="card">{title}: مرحله بعد</div>}
       </main>
       <nav>
         {TABS.map((t) => (
