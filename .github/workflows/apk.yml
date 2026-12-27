@@ -21,6 +21,7 @@ jobs:
       - name: Create Android project
         run: |
           npx cap add android
+          cp -r icons/. android/app/src/main/res/
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
       - name: Build release APK
         run: cd android && ./gradlew assembleRelease
