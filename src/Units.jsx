@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { digits, newId, nextMonth, today } from './store';
+import { digits, money, newId, nextMonth, today } from './store';
+import { status } from './calc';
 
 const empty = { label: '', owner: '', coef: 1, mobile: '' };
 
@@ -33,8 +34,10 @@ export default function Units({ data, update }) {
     setNewOwner(null);
   }
 
-  const remove = (u) => confirm(`واحد «${u.label}» حذف شود؟`)
-    && update({ units: data.units.filter((x) => x.id !== u.id) });
+  const used = (u) => data.payments.some((p) => p.unitId === u.id)
+    || data.expenses.some((e) => e.shares[u.id]) || data.specials.some((x) => x.shares[u.id]);
+  const remove = (u) => (used(u) ? alert('این واحد سابقه مالی دارد و حذف نمی‌شود.') : confirm(`واحد «${u.label}» حذف شود؟`)
+    && update({ units: data.units.filter((x) => x.id !== u.id) }));
 
   return (
     <>
@@ -56,6 +59,7 @@ export default function Units({ data, update }) {
       {data.units.map((u) => (
         <div className="card" key={u.id}>
           <b>{u.label}</b>
+          <span>مانده: {money(status(data, u))}</span>
           <span>{u.owner} · ضریب {u.coef.toLocaleString('fa-IR')} · {u.mobile}</span>
           <div className="row">
             <button className="btn ghost" onClick={() => setForm(u)}>ویرایش</button>

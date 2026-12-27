@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import Units from './Units.jsx';
+import Home from './Home.jsx';
+import Payments from './Payments.jsx';
+import Expenses from './Expenses.jsx';
+import Reports from './Reports.jsx';
 import Settings from './Settings.jsx';
 import { loadData, saveData, today } from './store';
 
@@ -24,7 +28,6 @@ export default function App() {
     return next;
   });
 
-  const title = tab === 'settings' ? 'تنظیمات' : TABS.find((t) => t.id === tab).label;
 
   if (error) return <p>خطا در خواندن اطلاعات: {error}</p>;
   if (!data) return null;
@@ -43,7 +46,10 @@ export default function App() {
         {stale && <div className="card danger">مدتی است backup نگرفته‌اید (تنظیمات).</div>}
         {tab === 'units' && <Units data={data} update={update} />}
         {tab === 'settings' && <Settings data={data} update={update} />}
-        {!['units', 'settings'].includes(tab) && <div className="card">{title}: مرحله بعد</div>}
+        {tab === 'home' && <Home data={data} go={setTab} />}
+        {tab === 'payments' && <Payments data={data} update={update} />}
+        {tab === 'expenses' && <Expenses data={data} update={update} />}
+        {tab === 'reports' && <Reports data={data} update={update} />}
       </main>
       <nav>
         {TABS.map((t) => (

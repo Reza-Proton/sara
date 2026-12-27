@@ -17,6 +17,10 @@ export const initialData = {
     settle: '{name} گرامی، مانده حساب شما پس از تسویه فصل {amount} ریال است.',
   },
   lastBackup: null,
+  payments: [],
+  expenses: [],
+  specials: [],
+  closed: '', // last closed quarter, 'YYYY-Q'
 };
 
 export async function loadData() {
