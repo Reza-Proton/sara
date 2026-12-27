@@ -7,12 +7,18 @@ import Reports from './Reports.jsx';
 import Settings from './Settings.jsx';
 import { loadData, saveData, today } from './store';
 
+const GEAR = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>';
+const Icon = ({ d }) => (
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
+);
+
 const TABS = [
-  { id: 'home', label: 'خانه' },
-  { id: 'units', label: 'واحدها' },
-  { id: 'payments', label: 'واریزی‌ها' },
-  { id: 'expenses', label: 'هزینه‌ها' },
-  { id: 'reports', label: 'گزارش‌ها' },
+  { id: 'home', icon: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', label: 'خانه' },
+  { id: 'units', icon: '<path d="M5 21V4h14v17M9 8h1M14 8h1M9 12h1M14 12h1M10 21v-4h4v4"/>', label: 'واحدها' },
+  { id: 'payments', icon: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', label: 'واریزی‌ها' },
+  { id: 'expenses', icon: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>', label: 'هزینه‌ها' },
+  { id: 'reports', icon: '<path d="M5 20V11M12 20V4M19 20v-6"/>', label: 'گزارش‌ها' },
 ];
 
 export default function App() {
@@ -40,7 +46,7 @@ export default function App() {
     <div className="app">
       <header>
         <h1>سرا</h1>
-        <button onClick={() => setTab('settings')} aria-label="تنظیمات">⚙</button>
+        <button onClick={() => setTab('settings')} aria-label="تنظیمات"><Icon d={GEAR} /></button>
       </header>
       <main>
         {stale && <div className="card danger">مدتی است backup نگرفته‌اید (تنظیمات).</div>}
@@ -54,7 +60,8 @@ export default function App() {
       <nav>
         {TABS.map((t) => (
           <button key={t.id} className={t.id === tab ? 'active' : ''} onClick={() => setTab(t.id)}>
-            {t.label}
+            <Icon d={t.icon} />
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>
