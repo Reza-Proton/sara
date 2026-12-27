@@ -10,13 +10,15 @@ export default function Expenses({ data, update }) {
   const name = (id) => data.expenseTitles.find((t) => t.id === id)?.name;
 
   function save() {
-    if (!form.titleId || !form.amount || (form.split === 'special' && !form.specialId)) return alert('فرم کامل نیست.');
-    if (!data.units.length) return alert('اول واحدها را ثبت کنید.');
+    if (form.split !== 'special' && !form.titleId) return alert('عنوان هزینه را انتخاب کنید.');
+    if (!form.amount) return alert('مبلغ را وارد کنید.');
+    if (form.split === 'special' && !form.specialId) return alert('عنوان شارژ ویژه را انتخاب کنید.');
+    if (['coef', 'equal'].includes(form.split) && !data.units.length) return alert('اول واحدها را ثبت کنید.');
     const old = data.expenses.find((e) => e.id === form.id);
     if (locked(data, form.date) || (old && locked(data, old.date))) return alert('این فصل بسته شده است.');
     // Keep old shares unless something that affects them changed
     const same = old && ['amount', 'date', 'split'].every((k) => old[k] === form[k]);
-    const shares = same ? old.shares : form.split === 'special' ? {}
+    const shares = same ? old.shares : ['special', 'fund'].includes(form.split) ? {}
       : split(form.amount, data.units, (u) => (form.split === 'coef' ? coefAt(u, form.date) : 1));
     const item = { ...form, id: form.id || newId(), shares };
     update({ expenses: [...data.expenses.filter((e) => e.id !== item.id), item] });
@@ -41,6 +43,7 @@ export default function Expenses({ data, update }) {
           <option value="coef">بر اساس ضریب</option>
           <option value="equal">مساوی</option>
           <option value="special">از شارژ ویژه</option>
+          <option value="fund">مستقیم از صندوق (بدون سهم واحدها)</option>
         </select>
         {form.split === 'special' && (
           <select value={form.specialId} onChange={(e) => set({ specialId: e.target.value })}>
@@ -53,7 +56,7 @@ export default function Expenses({ data, update }) {
       </div>
       {[...data.expenses].sort((a, b) => b.date.localeCompare(a.date)).map((x) => (
         <div className="card" key={x.id}>
-          <span>{x.date} · {name(x.titleId)} · {money(x.amount)}{x.fee ? ` + کارمزد ${money(x.fee)}` : ''}</span>
+          <span>{x.date} · {name(x.titleId) || data.specials.find((s) => s.id === x.specialId)?.title} · {money(x.amount)}{x.fee ? ` + کارمزد ${money(x.fee)}` : ''}</span>
           <div className="row">
             <button className="btn ghost" onClick={() => setForm(x)}>ویرایش</button>
             <button className="btn ghost danger" onClick={() => remove(x)}>حذف</button>

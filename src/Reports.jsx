@@ -9,28 +9,30 @@ import { DateInput } from './ui.jsx';
 export default function Reports({ data, update }) {
   const now = quarterOf(today());
   const [type, setType] = useState('settle');
-  const [q, setQ] = useState(prevQuarter(now));
+  const [q, setQ] = useState(now);
   const [from, setFrom] = useState(`${today().slice(0, 4)}-01-01`);
   const [to, setTo] = useState(today());
   const [unitId, setUnitId] = useState('');
   const inRange = (x) => x.date >= from && x.date <= to;
   const title = (id) => data.expenseTitles.find((t) => t.id === id)?.name || '';
+  const desc = (e) => title(e.titleId) || data.specials.find((s) => s.id === e.specialId)?.title || '';
   const label = (id) => data.units.find((u) => u.id === id)?.label || '';
 
   let head = [];
   let rows = [];
   if (type === 'settle') {
-    head = ['واحد', 'مانده قبل', 'پرداختی', 'سهم هزینه', 'مانده'];
+    head = ['واحد', 'مانده قبل', 'پرداختی', 'سهم هزینه', 'مانده (رند)'];
     rows = data.units.map((u) => { const s = settlement(data, u, q); return [u.label, s.prev, s.paid, s.share, s.balance]; });
   } else if (type === 'category') {
     head = ['عنوان', 'جمع'];
     rows = data.expenseTitles.map((t) => [t.name, sum(data.expenses.filter((e) => e.titleId === t.id && inRange(e)), (e) => e.amount)])
+      .concat(data.specials.map((s) => [s.title, sum(data.expenses.filter((e) => !e.titleId && e.specialId === s.id && inRange(e)), (e) => e.amount)]))
       .filter((r) => r[1]).sort((a, b) => b[1] - a[1]);
   } else if (type === 'unit') {
     head = ['تاریخ', 'شرح', 'واریز', 'سهم هزینه'];
     rows = [
       ...data.payments.filter((p) => p.unitId === unitId && inRange(p)).map((p) => [p.date, p.type === 'special' ? 'شارژ ویژه' : 'شارژ', p.amount, 0]),
-      ...data.expenses.filter((e) => e.shares[unitId] && inRange(e)).map((e) => [e.date, title(e.titleId), 0, e.shares[unitId]]),
+      ...data.expenses.filter((e) => e.shares[unitId] && inRange(e)).map((e) => [e.date, desc(e), 0, e.shares[unitId]]),
     ].sort((a, b) => a[0].localeCompare(b[0]));
   } else if (type === 'debt') {
     head = ['واحد', 'مالک', 'بدهی'];
@@ -40,7 +42,7 @@ export default function Reports({ data, update }) {
     let balance = data.openingFund;
     rows = [
       ...data.payments.map((p) => [p.date, `واریز ${label(p.unitId)}`, p.amount]),
-      ...data.expenses.map((e) => [e.date, title(e.titleId), -(e.amount + e.fee)]),
+      ...data.expenses.map((e) => [e.date, desc(e), -(e.amount + e.fee)]),
     ].sort((a, b) => a[0].localeCompare(b[0]))
       .map((r) => { balance += r[2]; return [...r, balance]; })
       .filter((r) => r[0] >= from && r[0] <= to);

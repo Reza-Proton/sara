@@ -41,3 +41,6 @@ header button { display: flex; align-items: center; justify-content: center; col
 nav { margin: 0 12px calc(env(safe-area-inset-bottom) + 12px); padding: 4px; border-radius: 22px;
   box-shadow: 0 4px 18px rgba(30, 34, 51, .14); }
 nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus:not(:focus-visible) { outline: none; }

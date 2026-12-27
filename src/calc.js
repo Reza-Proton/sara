@@ -28,16 +28,28 @@ export const fund = (d) => d.openingFund + sum(d.payments, (p) => p.amount) - su
 const charges = (d, id, test) => sum(d.payments.filter((p) => p.type === 'charge' && p.unitId === id && test(quarterOf(p.date))), (p) => p.amount);
 const shares = (d, id, test) => sum(d.expenses.filter((e) => e.split !== 'special' && test(quarterOf(e.date))), (e) => e.shares[id] || 0);
 
+// Nearest million Rial; the rounding difference stays in the fund
+export const roundMillion = (n) => Math.sign(n) * Math.round(Math.abs(n) / 1e6) * 1e6 || 0;
+
+// Each quarter's balance is rounded and carried to the next one
 export function settlement(d, unit, q) {
-  const prev = charges(d, unit.id, (x) => x < q) - shares(d, unit.id, (x) => x < q);
-  const paid = charges(d, unit.id, (x) => x === q);
-  const share = shares(d, unit.id, (x) => x === q);
-  return { prev, paid, share, balance: prev + paid - share };
+  const dates = [...d.payments, ...d.expenses].map((x) => x.date).sort();
+  let cur = dates.length && quarterOf(dates[0]) < q ? quarterOf(dates[0]) : q;
+  let balance = 0;
+  for (;;) {
+    const prev = balance;
+    const paid = charges(d, unit.id, (x) => x === cur);
+    const share = shares(d, unit.id, (x) => x === cur);
+    balance = roundMillion(prev + paid - share);
+    if (cur === q) return { prev, paid, share, balance };
+    const [y, n] = cur.split('-').map(Number);
+    cur = n === 4 ? `${y + 1}-1` : `${y}-${n + 1}`;
+  }
 }
 // Balance against the advance charge; positive means credit
 export function status(d, unit) {
   const done = (x) => d.closed !== '' && x <= d.closed;
-  let total = charges(d, unit.id, done) - shares(d, unit.id, done) + charges(d, unit.id, (x) => !done(x));
+  let total = (d.closed ? settlement(d, unit, d.closed).balance : 0) + charges(d, unit.id, (x) => !done(x));
   let month = d.rates[0]?.from;
   while (month && month <= today().slice(0, 7)) {
     if (!done(quarterOf(month))) {

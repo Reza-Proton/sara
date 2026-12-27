@@ -69,8 +69,8 @@ export default function Settings({ data, update }) {
         <b>عنوان هزینه‌ها</b>
         {data.expenseTitles.map((t) => (
           <div className="row" key={t.id}>
-            <span>{t.name} ({t.split === 'coef' ? 'ضریبی' : 'مساوی'})</span>
-            <button className="btn ghost" onClick={() => toggle('expenseTitles', t.id)}>{t.active ? 'غیرفعال' : 'فعال'}</button>
+            <span>{t.name} ({t.split === 'coef' ? 'ضریبی' : 'مساوی'}) · {t.active ? 'فعال' : 'غیرفعال'}</span>
+            <button className="btn ghost" onClick={() => toggle('expenseTitles', t.id)}>{t.active ? 'غیرفعال کن' : 'فعال کن'}</button>
           </div>
         ))}
         <input placeholder="عنوان جدید" value={title.name} onChange={(e) => setTitle({ ...title, name: e.target.value })} />
@@ -89,8 +89,8 @@ export default function Settings({ data, update }) {
         <b>دسته‌های دیگر واریزی</b>
         {data.paymentCategories.map((c) => (
           <div className="row" key={c.id}>
-            <span>{c.name}</span>
-            <button className="btn ghost" onClick={() => toggle('paymentCategories', c.id)}>{c.active ? 'غیرفعال' : 'فعال'}</button>
+            <span>{c.name} · {c.active ? 'فعال' : 'غیرفعال'}</span>
+            <button className="btn ghost" onClick={() => toggle('paymentCategories', c.id)}>{c.active ? 'غیرفعال کن' : 'فعال کن'}</button>
           </div>
         ))}
         <input placeholder="دسته جدید" value={category} onChange={(e) => setCategory(e.target.value)} />
